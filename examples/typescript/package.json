@@ -1,0 +1,9 @@
+{
+  "name": "qlytt-typescript-example",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@qlytt/client": "file:../../sdk/typescript"
+  },
+  "devDependencies": {"tsx": "^4.19.0"}
+}

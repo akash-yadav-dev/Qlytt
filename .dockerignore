@@ -1,0 +1,12 @@
+.git
+.github
+data
+node_modules
+sdk/typescript/lib
+web/.next
+web/out
+web/node_modules
+web/coverage
+*.db
+*.db-shm
+*.db-wal

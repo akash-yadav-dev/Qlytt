@@ -1,0 +1,21 @@
+services:
+  qlytt:
+    image: ghcr.io/qlytt/qlytt:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      QLYTT_ADDR: 0.0.0.0:8787
+      QLYTT_DATABASE: /var/lib/qlytt/qlytt.db
+      QLYTT_TOKEN: ${QLYTT_TOKEN:?set QLYTT_TOKEN}
+      QLYTT_UI_ENABLED: ${QLYTT_UI_ENABLED:-true}
+      QLYTT_PUBLIC_URL: ${QLYTT_PUBLIC_URL:-http://localhost:8787}
+    volumes:
+      - qlytt-data:/var/lib/qlytt
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  qlytt-data:

@@ -1,0 +1,183 @@
+openapi: 3.1.0
+info:
+  title: Qlytt API
+  version: 0.1.0
+  description: Single-project background job server with at-least-once delivery.
+servers:
+  - url: http://localhost:8787
+security:
+  - bearerAuth: []
+  - cookieAuth: []
+paths:
+  /v1/auth/setup:
+    post:
+      security: []
+      summary: Create the first local owner account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [setupToken, displayName, username, password]
+              properties:
+                setupToken: {type: string}
+                displayName: {type: string, minLength: 2}
+                username: {type: string, minLength: 3, maxLength: 64}
+                password: {type: string, minLength: 12}
+      responses:
+        '201': {description: Owner created and session cookie set}
+        '409': {description: Setup already completed or token invalid}
+  /v1/auth/login:
+    post:
+      security: []
+      summary: Start a local console session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: {type: string}
+                password: {type: string}
+      responses:
+        '200': {description: Session cookie set}
+        '401': {description: Invalid credentials}
+        '429': {description: Login rate limited}
+  /v1/auth/session:
+    get:
+      security: []
+      summary: Read current console session or setup requirement
+      responses:
+        '200': {description: Session state}
+  /v1/auth/logout:
+    post:
+      summary: Revoke the current console session
+      parameters:
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema: {type: string}
+      responses:
+        '204': {description: Session revoked}
+  /v1/jobs:
+    post:
+      summary: Create a job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateJob'
+      responses:
+        '201':
+          description: Job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '200':
+          description: Existing job returned for an idempotency key
+    get:
+      summary: List jobs
+      parameters:
+        - {name: queue, in: query, schema: {type: string}}
+        - {name: state, in: query, schema: {type: string}}
+        - {name: limit, in: query, schema: {type: integer, maximum: 200}}
+        - {name: offset, in: query, schema: {type: integer, minimum: 0}}
+      responses:
+        '200': {description: Jobs}
+  /v1/jobs/{id}:
+    get:
+      summary: Get a job
+      parameters:
+        - {$ref: '#/components/parameters/JobID'}
+      responses:
+        '200': {description: Job}
+        '404': {description: Not found}
+  /v1/jobs/{id}/cancel:
+    post:
+      summary: Request cancellation
+      parameters:
+        - {$ref: '#/components/parameters/JobID'}
+      responses:
+        '200': {description: Updated job}
+        '409': {description: Invalid state}
+  /v1/jobs/{id}/retry:
+    post:
+      summary: Retry a terminal job
+      parameters:
+        - {$ref: '#/components/parameters/JobID'}
+      responses:
+        '200': {description: Updated job}
+        '409': {description: Invalid state}
+  /healthz:
+    get:
+      security: []
+      responses:
+        '200': {description: Process is alive}
+  /readyz:
+    get:
+      security: []
+      responses:
+        '200': {description: Database is reachable}
+  /metrics:
+    get:
+      security: []
+      responses:
+        '200': {description: Prometheus text metrics}
+  /v1/workers:
+    get:
+      summary: List connected worker process snapshots
+      responses:
+        '200': {description: Connected workers}
+  /v1/system/info:
+    get:
+      summary: Read non-secret runtime information
+      responses:
+        '200': {description: Runtime information}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: qlytt_session
+  parameters:
+    JobID:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+  schemas:
+    CreateJob:
+      type: object
+      required: [name, payload]
+      properties:
+        queue: {type: string, default: default}
+        name: {type: string}
+        payload: {}
+        priority: {type: integer, minimum: 0, maximum: 100, default: 50}
+        retries: {type: integer, minimum: 0, default: 3}
+        delay: {type: string, examples: [1h]}
+        runAt: {type: string, format: date-time}
+        timeout: {type: string, examples: [15m]}
+        idempotencyKey: {type: string}
+    Job:
+      type: object
+      required: [id, queue, name, payload, state, displayState, attempt]
+      properties:
+        id: {type: string, format: uuid}
+        queue: {type: string}
+        name: {type: string}
+        payload: {}
+        result: {}
+        state: {type: string, enum: [queued, scheduled, running, succeeded, failed, cancelled, dead]}
+        displayState: {type: string, enum: [queued, delayed, retrying, running, succeeded, failed, cancelled, dead]}
+        priority: {type: integer}
+        maxRetries: {type: integer}
+        attempt: {type: integer}

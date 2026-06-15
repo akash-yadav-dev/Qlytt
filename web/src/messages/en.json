@@ -1,0 +1,47 @@
+{
+  "brand": {
+    "name": "Qlytt",
+    "tagline": "Background jobs without queue infrastructure"
+  },
+  "nav": {
+    "overview": "Overview",
+    "jobs": "Jobs",
+    "queues": "Queues",
+    "workers": "Workers",
+    "events": "Events",
+    "settings": "Settings"
+  },
+  "common": {
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "loading": "Loading",
+    "noData": "No data available",
+    "unavailable": "This data is not available from the connected server yet.",
+    "viewDetails": "View details"
+  },
+  "overview": {
+    "title": "Queue overview",
+    "description": "Live operational state for this Qlytt installation."
+  },
+  "jobs": {
+    "title": "Jobs",
+    "description": "Inspect execution state, attempts, payloads, and results."
+  },
+  "queues": {
+    "title": "Queues",
+    "description": "Queue depth and execution distribution derived from live jobs."
+  },
+  "workers": {
+    "title": "Workers",
+    "description": "Connected worker processes and their advertised capacity."
+  },
+  "events": {
+    "title": "Events",
+    "description": "Bounded operational events emitted by the Qlytt daemon."
+  },
+  "settings": {
+    "title": "Instance settings",
+    "description": "Runtime information and local installation preferences."
+  }
+}

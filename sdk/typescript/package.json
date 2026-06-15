@@ -1,0 +1,27 @@
+{
+  "name": "@qlytt/client",
+  "version": "0.1.0",
+  "description": "TypeScript client and worker runtime for Qlytt",
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "import": "./lib/index.js"
+    }
+  },
+  "files": ["lib", "README.md", "LICENSE"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "engines": {"node": ">=20"},
+  "dependencies": {"ws": "^8.18.0"},
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/ws": "^8.5.13",
+    "typescript": "^5.7.2"
+  },
+  "license": "Apache-2.0"
+}
