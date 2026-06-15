@@ -16,6 +16,7 @@ import (
 // The all: prefix is required because Go's default directory embedding skips
 // files and directories whose names begin with '_' or '.'. Next.js places all
 // browser assets under _next, so omitting all: embeds HTML but no CSS or JS.
+//
 //go:embed all:dist
 var assets embed.FS
 
